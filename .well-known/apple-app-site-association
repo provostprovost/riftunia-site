@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.com.provost.riftunia"],
+        "components": [
+          { "/": "/s", "comment": "B-89 song link (the song is in the #fragment)" },
+          { "/": "/s/", "comment": "B-89 song link" },
+          { "/": "/s/*", "comment": "B-89 song link" }
+        ]
+      }
+    ]
+  }
+}

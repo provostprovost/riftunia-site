@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A song from Riftunia</title>
+<meta name="description" content="A friend shared a song made in Riftunia.">
+<meta name="referrer" content="no-referrer">
+<!-- Link previews (Messages, chat apps) fetch the page without the #fragment, so they show this
+     card, never the song. A browser never loads og:image itself. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Riftunia">
+<meta property="og:title" content="A song from Riftunia">
+<meta property="og:description" content="A friend shared a song made in Riftunia. Open it to listen, play along or remix it.">
+<meta property="og:image" content="https://riftunia.com/assets/social/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- B-89 song link landing page (docs/adr/0016). Static: no server, no tracking, no cookies, no
+     external requests. The song lives in the URL fragment (#...), which the browser never sends to
+     this host; this page reads only its plain head (name, realm, credits) right here in the browser. -->
+<style>
+  :root { --bg: #14101e; --panel: #241b33; --ink: #f2e9d8; --dim: #b9a98e; --gold: #e8b64c; --edge: #5b4777; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; display: flex;
+         align-items: center; justify-content: center; padding: 16px; }
+  main { width: 100%; max-width: 420px; background: var(--panel); border: 4px solid var(--edge);
+         box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--edge); padding: 24px 20px; text-align: center;
+         image-rendering: pixelated; }
+  .kicker { color: var(--dim); text-transform: uppercase; letter-spacing: 2px; font-size: 12px; margin: 0 0 12px; }
+  h1 { color: var(--gold); font-size: 22px; margin: 0 0 8px; word-wrap: break-word; }
+  .chosen { color: var(--dim); font-size: 11px; letter-spacing: 1px; margin: 0 0 4px; }
+  .realm { margin: 0 0 4px; }
+  .credit { color: var(--dim); font-size: 13px; margin: 0 0 20px; min-height: 1em; }
+  .cover[hidden] { display: none; }
+  .cover { display: block; width: 144px; height: 144px; margin: 0 auto 16px; image-rendering: pixelated;
+           image-rendering: crisp-edges; border: 4px solid var(--edge); }
+  .note { color: var(--dim); font-size: 13px; margin: 12px 0 0; }
+  a.button { display: block; margin: 12px 0 0; padding: 12px; border: 4px solid var(--edge); color: var(--bg);
+             background: var(--gold); text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+  a.button.secondary { background: transparent; color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">A song from a friend</p>
+  <img class="cover" id="cover" alt="" hidden>
+  <p class="chosen" id="chosen" hidden>Name chosen by the player</p>
+  <h1 id="name">A Riftunia song</h1>
+  <p class="realm" id="realm"></p>
+  <p class="credit" id="credit"></p>
+  <a class="button" id="open" href="riftunia://s/">Open in Riftunia</a>
+  <!-- APPSTOREID: the owner fills in the App Store app id (docs/lanes/song-links.md). -->
+  <a class="button secondary" id="store" href="https://apps.apple.com/app/idAPPSTOREID">Get Riftunia on the App Store</a>
+  <p class="note" id="note">Songs play in the app. Nothing about this song was sent to a server.</p>
+</main>
+<script>
+// B-150: the song covers (the Songbook's realm covers, art/songbook thumb_realm_<id>, 48 × 48), inline so
+// the page makes no other request. A Master Songbook owner's cover style is one of them; else the realm's.
+const COVERS = {
+  crypt: "data:image/png;base64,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",
+  tavern: "data:image/png;base64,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",
+  tundra: "data:image/png;base64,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",
+  sands: "data:image/png;base64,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",
+  glade: "data:image/png;base64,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",
+  manor: "data:image/png;base64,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",
+  palace: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAAEwElEQVR4nMVYz2/aSBQeLIxRqiLkGJMCB3olIZVW6QVVlfIf9JjD/gFVhXYvyaU9l0u4RIqq/gWrHvsfVOphL4lWqrbptUT5BRgQ4oRtiazgM49hPDYOId1PERmP35v3+ZvxmzeObZW22QTN657tDtHW1CTjsJHTR46qJFyYMcZMI4tb7U6LvMgRd9udFnzhtZHT4Uvgw8GMMabg38hR+XH5NgA2I0fl413cnAuWtju03SGowAwuiJeLaaaRRX9QOI8QhhCG5pXg2SgJVxDG79vutJSEy7szxq5vbb+oAInnEZKOznca5lTShCvIGcSJZnnkqHD3a+OP5REKQrvToqfE6FI5g3whKjlG8VV4uQZXx4OrYylxQhR5IqoOUETQmFMola/6abWnz4QpiCgP+WKK+aE0NYk/ng1BnDJwyhT3QWswdei0eyHyUAABZAx3PqFYjfrg6jhT3Bdc4sI1GZGp1aijUa7UpFSEdlDKwMvfvO5hQD8VIGakC0KX1ahLra0pMyCVr/Js4EW/1P/s6bvRk0do//v3W4GKP9aYkO0OaWg8n1RMAf4H5TnhMpWvDq6Onz199+3ne78q0ieP8wqbRvbi5pxFQ2YalW/wMbAQhU4/TCOLxQ5dZos6sV6idipfFSYoCMIERQfPklKd7Q49QqaRdbo/eIfNncM7RYK9oESQPEJn/3ZdfMuk2aVcqYW/EXzUILNwX2jjdH8k1kt28x9NTcbn56vLW/fsjc2dw4ubc2SjkKEXvgEEUN/cOeQzgmlk+7de1vAIpWNdPqUCutZET7lSe/xbOnxtRmQzTWZzgZSEq7NmU5oYeRA/f/64D4THFhAPsevfrqdj3Sg56U5sMGwQxbDyQ9eaZ6cHK2STKe6fnR7oWpM2k5GjCkLMCAk7OVUzK4dAQnjBPUL+FW27w9XKw4NIUIM0k+9lEbez5RD+tipgELEIfDjMamppYfVw8iyEp9BCWEvtoEvsx0oUeaxGvVL9cH9O4SNAmsASlvff3DksrrXuz4Y2f2kVMLeXSZ8DBT9MlenZe4Xz5eeUi2lzhGBKPAimkTXMx1LqS6z9THGfr/ZzMQ1H7HHOfPJotoZsd5jKV/1sgC+fX0sr4iUWFtWHGJDY4KwYttsT4t2+0IMCXpoyFiLoqCnW1P7PQv8LZokxiI2mJr/9fC8cd4JmdgWEqBUlQ1qN+tJsQhYcH9rbXHGhqUnp14nM9ORVrtTwjQJmEPVO75rVqFNBLSwprKFIi9qaPNnuq4/kRkNEPOPSIzHGzk4P/AUxCRFHShC+vRHOJs6gAmhqEl/1IpZvVqO+++ojqJQrtZGjosySSrWR0+OGqdPnOil2OTaCsT85hQzy5fNr+BI/szCXbHEZ+72yfZnQC07vMiGnVZjcKjjjpSPYRCQEkaQjUAi6FdfTlzq7ZGts/CvFGtOLLxhjJ4Pvz1Ml1viE7qO/PkRfy9ulyUG08UkeZW38g1vKib51om8JBnM9xT38f56add6JjX8oKcZBi3txLwwXbBzb1zNDce+o9nL5epLjNJF8ay5o+MnVj6PayxUeYXk2hNgfb96E+PRHqbQy4NksjT/ffhUGlEZZQOjXY8GXfPbLcWdC/VHqgYyB/wDjkgSqYS3VpQAAAABJRU5ErkJggg==",
+  spire: "data:image/png;base64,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",
+  chasm: "data:image/png;base64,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"
+};
+// BEGIN NAME_FILTER (tools/gen_name_filter.py from Resources/Data/name_filter.json; do not edit)
+// 69 phrases. Source: Obscenity (jo3-l), English preset v0.4.6 (409dd3691058d8f9ae6fda96bc577e1d9691ca11), https://github.com/jo3-l/obscenity/tree/v0.4.6; MIT.
+const NAME_FILTER = {"match":"wholeWord","phrases":[
+  {"word":"abo","patterns":["|ab[b]o[s]|"],"whitelist":[]},
+  {"word":"abeed","patterns":["ab[b]eed"],"whitelist":[]},
+  {"word":"africoon","patterns":["africoon"],"whitelist":[]},
+  {"word":"anal","patterns":["|anal","danal","eanal","fanal","ganal","ianal","janal","kanal","lanal","lanal","oanal|","panal","qanal","ranal","sanal","tanal","uanal","vanal","wanal","xanal","yanal","zanal"],"whitelist":["analabos","analagous","analav","analy","analog","an al","fan al","gan al","ian al","trojan al","lan al","lan al","pan al","tan al","uan al","van al","texan al"]},
+  {"word":"anus","patterns":["anus"],"whitelist":["an us","tetanus","uranus","janus","manus"]},
+  {"word":"arabush","patterns":["arab[b]ush"],"whitelist":[]},
+  {"word":"arse","patterns":["|ars[s]e"],"whitelist":["arsen"]},
+  {"word":"ass","patterns":["|ass"],"whitelist":["45s","assa","assem","assen","asser","assess","asset","assev","assi","assoc","assoi","assu"]},
+  {"word":"bastard","patterns":["bas[s]tard"],"whitelist":[]},
+  {"word":"bestiality","patterns":["be[e][a]s[s]tial"],"whitelist":[]},
+  {"word":"bitch","patterns":["bitch","bich|"],"whitelist":[]},
+  {"word":"blowjob","patterns":["b[b]l[l][o]wj[o]b"],"whitelist":[]},
+  {"word":"bollocks","patterns":["bol[l]ock"],"whitelist":[]},
+  {"word":"boob","patterns":["boob"],"whitelist":[]},
+  {"word":"boonga","patterns":["boonga"],"whitelist":["baboon ga"]},
+  {"word":"buttplug","patterns":["buttplug"],"whitelist":[]},
+  {"word":"chingchong","patterns":["chingchong"],"whitelist":[]},
+  {"word":"chink","patterns":["chink"],"whitelist":["chin k"]},
+  {"word":"cock","patterns":["|cock|","|cocks","|cockp","|cocke[e]|"],"whitelist":["cockney"]},
+  {"word":"cuck","patterns":["cuck"],"whitelist":["cuckoo"]},
+  {"word":"cum","patterns":["|cum"],"whitelist":["cumu","cumb"]},
+  {"word":"cunt","patterns":["|cunt","cunt|"],"whitelist":[]},
+  {"word":"deepthroat","patterns":["deepthro[o]at","deepthro[o]t"],"whitelist":[]},
+  {"word":"dick","patterns":["|dck|","dick"],"whitelist":["benedick","dickens","dickety","dickory"]},
+  {"word":"dildo","patterns":["dildo"],"whitelist":[]},
+  {"word":"doggystyle","patterns":["d[o]g[g]ys[s]t[y]l[l]"],"whitelist":[]},
+  {"word":"double penetration","patterns":["double penetra"],"whitelist":[]},
+  {"word":"dyke","patterns":["dyke"],"whitelist":["van dyke"]},
+  {"word":"ejaculate","patterns":["e[e]jacul","e[e]jakul","e[e]acul[l]ate"],"whitelist":[]},
+  {"word":"fag","patterns":["|fag","fggot"],"whitelist":[]},
+  {"word":"felch","patterns":["fe[e]l[l]ch"],"whitelist":[]},
+  {"word":"fellatio","patterns":["f[e][e]llat"],"whitelist":[]},
+  {"word":"finger bang","patterns":["fingerbang"],"whitelist":[]},
+  {"word":"fisting","patterns":["fistin"],"whitelist":[]},
+  {"word":"fuck","patterns":["f[?]ck","|fk","|fu|","|fuk"],"whitelist":["fick","kung-fu","kung fu"]},
+  {"word":"gangbang","patterns":["g[?]ngbang"],"whitelist":[]},
+  {"word":"handjob","patterns":["h[?]ndjob"],"whitelist":[]},
+  {"word":"hentai","patterns":["h[e][e]ntai"],"whitelist":[]},
+  {"word":"hooker","patterns":["hooker"],"whitelist":[]},
+  {"word":"incest","patterns":["incest"],"whitelist":[]},
+  {"word":"jerk off","patterns":["jerkoff"],"whitelist":[]},
+  {"word":"jizz","patterns":["jizz"],"whitelist":[]},
+  {"word":"kike","patterns":["kike"],"whitelist":[]},
+  {"word":"lubejob","patterns":["lubejob"],"whitelist":[]},
+  {"word":"masturbate","patterns":["m[?]sturbate","masterbate"],"whitelist":[]},
+  {"word":"negro","patterns":["negro"],"whitelist":["montenegro","negron","stoneground","winegrow"]},
+  {"word":"nigger","patterns":["n[i]gger","n[i]gga","|nig|","|nigs|"],"whitelist":["snigger"]},
+  {"word":"orgasm","patterns":["[or]gasm"],"whitelist":["gasma"]},
+  {"word":"orgy","patterns":["orgy","orgies"],"whitelist":["porgy"]},
+  {"word":"penis","patterns":["pe[e]nis","|pnis"],"whitelist":["pen is"]},
+  {"word":"piss","patterns":["|piss"],"whitelist":[]},
+  {"word":"porn","patterns":["|prn|","porn"],"whitelist":["p orna"]},
+  {"word":"prick","patterns":["|prick[s]|"],"whitelist":[]},
+  {"word":"pussy","patterns":["p[u]ssy"],"whitelist":[]},
+  {"word":"rape","patterns":["|rape","|rapis[s]t"],"whitelist":["rapper"]},
+  {"word":"retard","patterns":["retard"],"whitelist":[]},
+  {"word":"scat","patterns":["|s[s]cat|"],"whitelist":[]},
+  {"word":"semen","patterns":["|s[s]e[e]me[e]n"],"whitelist":[]},
+  {"word":"sex","patterns":["|s[s]e[e]x|","|s[s]e[e]xy|"],"whitelist":[]},
+  {"word":"shit","patterns":["|shit","shit|"],"whitelist":["s hit","sh it","shi t","shitake"]},
+  {"word":"slut","patterns":["s[s]lut"],"whitelist":[]},
+  {"word":"spastic","patterns":["|spastic"],"whitelist":[]},
+  {"word":"tit","patterns":["|tit|","|tits|","|titt","|tiddies","|tities"],"whitelist":[]},
+  {"word":"tranny","patterns":["|trany"],"whitelist":[]},
+  {"word":"turd","patterns":["|turd"],"whitelist":["turducken"]},
+  {"word":"twat","patterns":["|twat"],"whitelist":["twattle"]},
+  {"word":"vagina","patterns":["vagina","|v[?]gina"],"whitelist":[]},
+  {"word":"wank","patterns":["|wank"],"whitelist":[]},
+  {"word":"whore","patterns":["|wh[o]re|","|who[o]res[s]|"],"whitelist":["who're"]}],"confusables":[[" "," "],["0","⓿"],["1","⓵➊⑴¹𝟏𝟙１𝟷𝟣⒈𝟭1➀₁①❶⥠"],["2","⓶⒉⑵➋ƻ²ᒿ𝟚２𝟮𝟤ᒾ𝟸Ƨ𝟐②ᴤ₂➁❷ᘝƨ"],["3","³ⳌꞫ𝟑ℨ𝟛𝟯𝟥Ꝫ➌ЗȜ⓷ӠƷ３𝟹⑶⒊ʒʓǯǮƺ𝕴ᶾзᦡ➂③₃ᶚᴣᴟ❸ҘҙӬӡӭӟӞ"],["4","➍ҶᏎ𝟜ҷ⓸ҸҹӴӵᶣ４чㄩ⁴➃₄④❹Ӌ⑷⒋"],["5","𝟱⓹➎Ƽ𝟓𝟻𝟝𝟧５➄₅⑤⁵❺ƽ⑸⒌"],["6","ⳒᏮ𝟞𝟨𝟔➏⓺Ϭϭ⁶б６ᧈ⑥➅₆❻⑹⒍"],["7","⓻𐓒➐７⁷⑦₇❼➆⑺⒎"],["8","𐌚➑⓼８𝟠𝟪৪⁸₈𝟴➇⑧❽𝟾𝟖⑻⒏"],["9","ꝮⳊ⓽➒੧৭୨９𝟫𝟿𝟗⁹₉Գ➈⑨❾⑼⒐"],["A","🄰Ꭿ𐊠𝕬𝜜𝐴ꓮᎪ𝚨ꭺ𝝖🅐Å∀🇦₳🅰𝒜𝘈𝐀𝔸дǺᗅⒶＡΑᾋᗩĂÃÅǍȀȂĀȺĄʌΛλƛᴀᴬДАልÄₐᕱªǞӒΆẠẢẦẨẬẮẰẲẴẶᾸᾹᾺΆᾼᾈᾉᾊᾌᾍᾎᾏἈἉἊἋἌἍἎἏḀȦǠӐÀÁÂẤẪ𝛢𝓐𝙰𝘼"],["a","∂⍺ⓐձǟᵃᶏ⒜аɒａαȃȁคǎმäɑāɐąᾄẚạảǡầẵḁȧӑӓãåάὰάăẩằẳặᾀᾁᾂᾃᾅᾆᾰᾱᾲᾳᾴᶐᾶᾷἀἁἂἃἄἅἆἇᾇậắàáâấẫǻⱥ𝐚𝑎𝒂𝒶𝓪𝔞𝕒𝖆𝖺𝗮𝘢𝙖𝚊𝛂𝛼𝜶𝝰𝞪⍶"],["B","𐌁𝑩𝕭🄱𐊡𝖡𝘽ꓐ𝗕𝘉𝜝𐊂𝚩𝐁𝛣𝝗𝐵𝙱𝔹Ᏼᏼ𝞑Ꞵ𝔅🅑฿𝓑ᗿᗾᗽ🅱ⒷＢвϐᗷƁ乃ßცჩ๖βɮБՅ๒ᙖʙᴮᵇጌḄℬΒВẞḂḆɃദᗹᗸᵝᙞᙟᙝᛒᙗᙘᴃ🇧"],["b","Ꮟ𝐛𝘣𝒷𝔟𝓫𝖇𝖻𝑏𝙗𝕓𝒃𝗯𝚋♭ᑳᒈｂᖚᕹᕺⓑḃḅҍъḇƃɓƅᖯƄЬᑲþƂ⒝ЪᶀᑿᒀᒂᒁᑾьƀҌѢѣᔎ"],["C","ᏟⲤ🄲ꓚ𐊢𐌂🅲𐐕🅒☾ČÇⒸＣↃƇᑕㄈ¢८↻ĈϾՇȻᙅᶜ⒞ĆҀĊ©टƆℂℭϹС匚ḈҪʗᑖᑡᑢᑣᑤᑥⅭ𝐂𝐶𝑪𝒞𝓒𝕮𝖢𝗖𝘊𝘾ᔍ"],["c","ⲥ𐐽ꮯĉｃⓒćčċçҁƈḉȼↄсርᴄϲҫ꒝ςɽϛ𝙲ᑦ᧚𝐜𝑐𝒄𝒸𝓬𝔠𝕔𝖈𝖼𝗰𝘤𝙘𝚌₵🇨ᥴᒼⅽ"],["D","Ꭰ🄳𝔡𝖉𝔻𝗗𝘋𝙳𝐷𝓓𝐃𝑫𝕯𝖣𝔇𝘿ꭰⅅ𝒟ꓓ🅳🅓ⒹＤƉᗪƊÐԺᴅᴰↁḊĐÞⅮᗞᑯĎḌḐḒḎᗫᗬᗟᗠᶛᴆ🇩"],["d","Ꮷꓒ𝓭ᵭ₫ԃⓓｄḋďḍḑḓḏđƌɖɗᵈ⒟ԁⅾᶁԀᑺᑻᑼᑽᒄᑰᑱᶑ𝕕𝖽𝑑𝘥𝒅𝙙𝐝𝗱𝚍ⅆ𝒹ʠժ"],["E","ꭼ🄴𝙀𝔼𐊆𝚬ꓰ𝝚𝞔𝓔𝑬𝗘🅴🅔ⒺΈＥƎἝᕮƐモЄᴇᴱᵉÉ乇ЁɆꂅ€ÈℰΕЕⴹᎬĒĔĖĘĚÊËԐỀẾỄỂẼḔḖẺȄȆẸỆȨḜḘḚἘἙἚἛἜῈΈӖὲέЀϵ🇪"],["e","𝑒𝓮𝕖𝖊𝘦𝗲𝚎𝙚𝒆𝔢𝖾𝐞Ҿҿⓔｅ⒠èᧉéᶒêɘἔềếễ૯ǝєεēҽɛểẽḕḗĕėëẻěȅȇẹệȩɇₑęḝḙḛ℮еԑѐӗᥱёἐἑἒἓἕℯ"],["F","🄵𐊇𝔉𝘍𐊥ꓝꞘ🅵🅕𝓕ⒻＦғҒᖴƑԲϝቻḞℱϜ₣🇫Ⅎ"],["f","𝐟𝖋ⓕｆƒḟʃբᶠ⒡ſꊰʄ∱ᶂ𝘧"],["G","ꓖᏳ🄶Ꮐᏻ𝔾𝓖𝑮𝕲ꮐ𝒢𝙂𝖦𝙶𝔊𝐺𝐆🅶🅖ⒼＧɢƓʛĢᘜᴳǴĠԌĜḠĞǦǤԍ₲🇬⅁"],["g","ⓖｇǵĝḡğġǧģց૭ǥɠﻭﻮᵍ⒢ℊɡᧁ𝐠𝑔𝒈𝓰𝔤𝕘𝖌𝗀𝗴𝘨𝙜𝚐"],["H","🄷𝜢ꓧ𝘏𝐻𝝜𝖧𐋏𝗛ꮋℍᎻℌⲎ𝑯𝞖🅷🅗ዞǶԋⒽＨĤᚺḢḦȞḤḨḪĦⱧҢңҤῊΉῌἨἩἪἫἭἮἯᾘᾙᾚᾛᾜᾝᾞᾟӉӈҥΉн卄♓𝓗ℋН𝐇𝙃𝙷ʜ𝛨Η𝚮ᕼӇᴴᵸ🇭"],["h","Һ⒣ђⓗｈĥḣḧȟḥḩḫẖħⱨհһከኩኪካɦℎ𝐡𝒉𝒽𝓱𝔥𝕙𝖍𝗁𝗵𝘩𝙝𝚑իʰᑋᗁɧんɥ"],["I","🄸ЇꀤᏆ🅸🅘إﺇٳأﺃٲٵⒾＩ៸ÌÍÎĨĪĬİÏḮỈǏȈȊỊĮḬƗェエῘῙῚΊἸἹἺἻἼἽἾⅠΪΊɪᶦᑊᥣ𝛪𝐈𝙄𝙸𝓵𝙡𝐼ᴵ𝚰𝑰🇮"],["i","ⓘｉìíîĩīĭïḯỉǐȉȋịḭῐῑῒΐῖῗἰἱἲⅰⅼ∣ⵏ￨׀ا١۱ߊᛁἳἴἵɨіὶίᶖ𝔦𝚒𝝸𝗂𝐢𝕚𝖎𝗶𝘪𝙞ίⁱᵢ𝓲⒤"],["J","🄹🅹🅙ⒿＪЈʝᒍנﾌĴʆวلյʖᴊᴶﻝጋɈⱼՂๅႱįᎫȷ丿ℐℑᒘᒙᒚᒛᒴᒵᒎᒏ🇯"],["j","ⓙｊϳʲ⒥ɉĵǰјڶᶨ𝒿𝘫𝗷𝑗𝙟𝔧𝒋𝗃𝓳𝕛𝚓𝖏𝐣"],["K","𝗞🄺𝜥𝘒ꓗ𝙆𝕂Ⲕ𝔎𝛫Ꮶ𝞙𝒦🅺🅚₭ⓀＫĸḰќƘкҠκқҟӄʞҚКҡᴋᴷᵏ⒦ᛕЌጕḲΚKҜҝҞĶḴǨⱩϗӃ🇰"],["k","ⓚｋḱǩḳķḵƙⱪᶄ𝐤𝘬𝗄𝕜𝜅𝜘𝜿𝝒𝝹𝞌𝞳𝙠𝚔𝑘𝒌ϰ𝛋𝛞𝟆𝗸𝓴𝓀"],["L","🄻𐐛Ⳑ𝑳𝙻𐑃𝓛ⳑꮮᏞꓡ🅻🅛ﺈ└ⓁւＬĿᒪ乚ՆʟꓶιԼᴸˡĹረḶₗΓլĻᄂⅬℒⱢᥧᥨᒻᒶᒷᶫﺎᒺᒹᒸᒫ⎳ㄥŁⱠﺄȽ🇱"],["l","ⓛｌŀĺľḷḹļӀℓḽḻłﾚɭƚɫⱡ|Ɩ⒧ʅǀוןΙІ｜ᶩӏ𝓘𝕀𝖨𝗜𝘐𝐥𝑙𝒍𝓁𝔩𝕝𝖑𝗅𝗹𝘭𝚕𝜤𝝞ı𝚤ɩι𝛊𝜄𝜾𝞲"],["M","🄼𐌑𐊰ꓟⲘᎷ🅼🅜ⓂＭмṂ൱ᗰ州ᘻო๓♏ʍᙏᴍᴹᵐ⒨ḾМṀ௱ⅯℳΜϺᛖӍӎ𝐌𝑀𝑴𝓜𝔐𝕄𝕸𝖬𝗠𝘔𝙈𝙼𝚳𝛭𝜧𝝡𝞛🇲"],["m","₥ᵯ𝖒𝐦𝗆𝔪𝕞𝓂ⓜｍനᙢ൩ḿṁⅿϻṃጠɱ៳ᶆ𝙢𝓶𝚖𝑚𝗺᧕᧗"],["N","🄽ℕꓠ𝛮𝝢𝙽𝚴𝑵𝑁Ⲛ𝐍𝒩𝞜𝗡𝘕𝜨𝓝𝖭🅽₦🅝ЙЍⓃҋ៷ＮᴎɴƝᑎ几иՈռИהЛπᴺᶰŃ刀ክṄⁿÑПΝᴨոϖǸŇṆŅṊṈทŊӢӣӤӥћѝйᥢҊᴻ🇳"],["n","ח𝒏𝓷𝙣𝑛𝖓𝔫𝗇𝚗𝗻ᥒⓝήｎǹᴒńñᾗηṅňṇɲņṋṉղຖՌƞŋ⒩ภกɳпŉлԉȠἠἡῃդᾐᾑᾒᾓᾔᾕᾖῄῆῇῂἢἣἤἥἦἧὴήበቡቢባቤብቦȵ𝛈𝜂𝜼𝝶𝞰𝕟𝘯𝐧𝓃ᶇᵰᥥ∩"],["O","ꄲ🄾𐊒𝟬ꓳⲞ𐐄𐊫𐓂𝞞🅞⍥◯ⵁ⊖０⊝𝝤Ѳϴ𝚶𝜪ѺӦӨӪΌʘ𝐎ǑÒŎÓÔÕȌȎㇿ❍ⓄＯὋロ❤૦⊕ØФԾΘƠᴼᵒ⒪ŐÖₒ¤◊Φ〇ΟОՕଠഠ௦סỒỐỖỔṌȬṎŌṐṒȮȰȪỎỜỚỠỞỢỌỘǪǬǾƟⵔ߀៰⍜⎔⎕⦰⦱⦲⦳⦴⦵⦶⦷⦸⦹⦺⦻⦼⦽⦾⦿⧀⧁⧂⧃ὈὉὊὌὍ"],["o","𝚘𝛐𝗈𝞼ဝⲟ𝙤၀𐐬𝔬𐓪𝓸🇴⍤○ϙ🅾𝒪𝖮𝟢𝟶𝙾𝘰𝗼𝕠𝜊𝐨𝝾𝞸ᐤⓞѳ᧐ᥲðｏఠᦞՓòөӧóºōôǒȏŏồốȍỗổõσṍȭṏὄṑṓȯȫ๏ᴏőöѻоዐǭȱ০୦٥౦೦൦๐໐οօᴑ०੦ỏơờớỡởợọộǫøǿɵծὀὁόὸόὂὃὅ"],["P","🄿ꓑ𝚸𝙿𝞠𝙋ꮲⲢ𝒫𝝦𝑃𝑷𝗣𝐏𐊕𝜬𝘗𝓟𝖯𝛲Ꮲ🅟Ҏ🅿ⓅＰƤᑭ尸Ṗրφքᴘᴾᵖ⒫ṔｱקРየᴩⱣℙΡῬᑸᑶᑷᑹᑬᑮ🇵₱"],["p","ҏ℗ⓟｐṕṗƥᵽῥρрƿǷῤ⍴𝓹𝓅𝐩𝑝𝒑𝔭𝕡𝖕𝗉𝗽𝘱𝙥𝚙𝛒𝝆𝞺𝜌𝞀"],["Q","🅀🆀🅠ⓆＱℚⵕԚ𝐐𝑄𝑸𝒬𝓠𝚀𝘘𝙌𝖰𝕼𝔔𝗤🇶"],["q","ⓠｑգ⒬۹զᑫɋɊԛ𝗊𝑞𝘲𝕢𝚚𝒒𝖖𝐪𝔮𝓺𝙦"],["R","℞℟ꭱᏒ𐒴ꮢᎡꓣ🆁🅡ⓇＲᴙȒʀᖇя尺ŔЯરƦᴿዪṚɌʁℛℜℝṘŘȐṜŖṞⱤ𝐑𝑅𝑹𝓡𝕽𝖱𝗥𝘙𝙍𝚁ᚱ🇷ᴚ"],["r","ⓡｒŕṙřȑȓṛṝŗгՐɾᥬṟɍʳ⒭ɼѓᴦᶉ𝐫𝑟𝒓𝓇𝓻𝔯𝕣𝖗𝗋𝗿𝘳𝙧ᵲґᵣ"],["S","🅂ꇙ𝓢𝗦Ꮪ𝒮Ꮥ𝚂𝐒ꓢ𝖲𝔖𝙎𐊖𝕾𐐠𝘚𝕊𝑆𝑺🆂🅢ⓈＳṨŞֆՏȘˢ⒮ЅṠŠŚṤŜṦṢടᔕᔖᔢᔡᔣᔤ"],["s","ⓢꜱ𐑈ꮪｓśṥŝṡšṧʂṣṩѕşșȿᶊక𝐬𝑠𝒔𝓈𝓼𝔰𝕤𝖘𝗌𝘀𝘴𝙨𝚜ގ🇸"],["T","🅃🆃𐌕𝚻𝛵𝕋𝕿𝑻𐊱𐊗𝖳𝙏🝨𝝩𝞣𝚃𝘛𝑇ꓔ⟙𝐓Ⲧ𝗧⊤𝔗Ꭲꭲ𝒯🅣⏇⏉ⓉＴтҬҭƬイŦԵτᴛᵀｲፕϮŤ⊥ƮΤТ下ṪṬȚŢṰṮ丅丁ᐪ𝛕𝜏𝝉𝞃𝞽𝓣ㄒ🇹ጥ"],["t","ⓣｔṫẗťṭțȶ੮էʇ†ţṱṯƭŧᵗ⒯ʈեƫ𝐭𝑡𝒕𝓉𝓽𝔱𝕥𝖙𝗍𝘁𝘵𝙩𝚝ナ"],["U","🅄ꓴ𐓎꒤🆄🅤ŨŬŮᑗᑘǓǕǗǙⓊＵȖᑌ凵ƱմԱꓵЦŪՄƲᙀᵁᵘ⒰ŰપÜՍÙÚÛṸṺǛỦȔƯỪỨỮỬỰỤṲŲṶṴɄᥩᑧ∪ᘮ⋃𝐔𝑈𝑼𝒰𝓤𝔘𝕌𝖀𝖴𝗨𝘜𝙐𝚄🇺"],["u","ὺύⓤｕùũūừṷṹŭǖữᥙǚǜὗυΰนսʊǘǔúůᴜűųยûṻцሁüᵾᵤµʋủȕȗưứửựụṳṵʉῠῡῢΰῦῧὐὑϋύὒὓὔὕὖᥔ𝐮𝑢𝒖𝓊𝓾𝔲𝕦𝖚𝗎ᶙ"],["V","🅅ꓦ𝑽𝖵𝘝Ꮩ𝚅𝙑𝐕🆅🅥ⓋＶᐯѴᵛ⒱۷ṾⅴⅤṼ٧ⴸѶᐺᐻ🇻𝓥"],["v","ሀⓥｖ𝜐𝝊ṽṿ౮งѵעᴠνטᵥѷ៴ᘁ𝙫𝚟𝛎𝜈𝝂𝝼𝞶𝘷𝘃𝓿"],["W","🅆ᏔᎳ𝑾ꓪ𝒲𝘞🆆Ⓦ🅦ｗＷẂᾧᗯᥕ山ѠຟచաЩШώщฬшᙎᵂʷ⒲ฝሠẄԜẀŴẆẈധᘺѿᙡƜ₩🇼"],["w","ẁꮃẃⓦ⍵ŵẇẅẘẉⱳὼὠὡὢὣωὤὥὦὧῲῳῴῶῷⱲѡԝᴡώᾠᾡᾢᾣᾤᾥᾦɯ𝝕𝟉𝞏"],["X","🞨🞩🞪🅇🞫🞬𐌗Ⲭꓫ𝖃𝞦𝘟𐊐𝚾𝝬𝜲Ꭓ𐌢𝖷𝑋𝕏𝔛𐊴𝗫🆇🅧❌Ⓧ𝓧ＸẊ᙭χㄨ𝒳ӾჯӼҳЖΧҲᵡˣ⒳אሸẌꊼⅩХ╳᙮ᕁᕽⅹᚷⵝ𝙓𝚇乂𝐗🇽"],["x","ⓧｘхẋ×ₓ⤫⤬⨯ẍᶍ𝙭ӽ𝘹𝐱𝚡⨰ﾒ𝔁"],["Y","Ⲩ𝚈𝑌𝗬𝐘ꓬ𝒀𝜰𐊲🆈🅨ⓎＹὛƳㄚʏ⅄ϔ￥¥ՎϓγץӲЧЎሃŸɎϤΥϒҮỲÝŶỸȲẎỶỴῨῩῪΎὙὝὟΫΎӮӰҰұ𝕐🇾"],["y","🅈ᎽᎩⓨｙỳýŷỹȳẏÿỷуყẙỵƴɏᵞɣʸᶌү⒴ӳӱӯўУʎ"],["Z","🅉ꓜ𝗭𝐙☡Ꮓ𝘡🆉🅩ⓏＺẔƵ乙ẐȤᶻ⒵ŹℤΖŻŽẒⱫ🇿"],["z","ꮓⓩｚźẑżžẓẕƶȥɀᴢጊʐⱬᶎʑᙆ"]],"leetSpeak":[["a","@4"],["c","("],["e","3"],["g","6"],["i","1|!"],["l","/"],["o","0"],["s","$5"],["t","7"],["z","2"]],"collapse":{"default":1,"custom":{"b":2,"e":2,"o":2,"l":2,"s":2,"g":2}},"whitelistCollapse":{"custom":{" ":1}},"added":{"phrases":[
+  {"word":"jizz","patterns":["jiz"],"whitelist":[]},
+  {"word":"jerk off","patterns":["jerkof"],"whitelist":[]},
+  {"word":"buttplug","patterns":["butplug"],"whitelist":[]},
+  {"word":"tit","patterns":["tity","tidies"],"whitelist":["tidies"]},
+  {"word":"doggystyle","patterns":["d[o]g[g]ys[s]t[y]l[l]e"],"whitelist":[]},
+  {"word":"double penetration","patterns":["double penetration"],"whitelist":[]},
+  {"word":"ejaculate","patterns":["e[e]jaculate","e[e]jaculation"],"whitelist":[]},
+  {"word":"fellatio","patterns":["f[e][e]llatio"],"whitelist":[]},
+  {"word":"fisting","patterns":["fisting"],"whitelist":[]},
+  {"word":"bestiality","patterns":["be[e][a]s[s]tiality"],"whitelist":[]},
+  {"word":"masturbate","patterns":["m[?]sturbation"],"whitelist":[]},
+  {"word":"fuck","patterns":["motherf[?]ck"],"whitelist":[]},
+  {"word":"shit","patterns":["bul[l]shit","horseshit","dipshit"],"whitelist":[]},
+  {"word":"ass","patterns":["dumbass","jackass"],"whitelist":[]},
+  {"word":"cock","patterns":["cocksuck"],"whitelist":[]},
+  {"word":"fag","patterns":["fag[g]ot"],"whitelist":[]}],"whitelist":["shiitake"],"skipRanges":[[768,879],[6832,6911],[7616,7679],[8400,8447],[65056,65071]],"endings":["s","es","ed","d","er","ers","ing","ings","head","heads","hole","holes","face","wit"]},"removed":{"words":[],"whitelist":[]}};
+// END NAME_FILTER
+
+// O-14 (owner, 2026-11-25: "Custom names, filtered"): a Master Songbook owner's own song name shows only when it
+// passes the same rules as the app (SongNameRule): only letters, digits, spaces and ' ’ . , ! ? & - ( ) #,
+// at most 40 characters and 120 bytes; no web address (a dot between letters or digits, "www"), no run
+// of 5+ digits, nothing NAME_FILTER blocks (Obscenity's English preset: see nameBlocked). Otherwise the
+// song's automatic name shows. The name is only ever set as text (textContent), never as markup.
+const NAME_MAX = 40, NAME_MAX_BYTES = 120, NAME_PUNCT = "'\u2019.,!?&-()#";
+function cleanName(text) {
+  let out = "";
+  for (const ch of text) {
+    if (/\s/u.test(ch)) out += " ";
+    else if (/[\p{L}\p{M}\p{Nd}]/u.test(ch) || NAME_PUNCT.includes(ch)) out += ch;
+  }
+  let name = out.split(/\s+/u).filter(Boolean).join(" ");
+  const chars = typeof Intl !== "undefined" && Intl.Segmenter ? [...new Intl.Segmenter().segment(name)].map(s => s.segment) : Array.from(name);
+  name = chars.slice(0, NAME_MAX).join("").trim();
+  const enc = new TextEncoder();
+  while (enc.encode(name).length > NAME_MAX_BYTES) name = Array.from(name).slice(0, -1).join("");
+  name = name.trim();
+  return /[\p{L}\p{M}\p{N}]/u.test(name) ? name : null;
+}
+const WEB_DOT = /[\p{L}\p{N}]\.[\p{L}\p{N}]/u, WWW = /(^|[^\p{L}\p{N}])www($|[^\p{L}\p{N}])/iu, LONG_NUMBER = /\p{Nd}(?:[ \-]*\p{Nd}){4,}/u;
+// O-14: Obscenity's English preset matched as whole words (owner, 2026-11-25), the same as NameFilter
+// (Core/Replay/NameFilter.swift): the name is transformed one code point at a time as Obscenity's
+// recommended transformers do (Riftunia's skipRanges dropped, confusables and leet speak read as letters,
+// ASCII lowercased, runs cut to their collapse threshold); a pattern ([x] optional, ? any one character)
+// counts only where it starts a word and ends one, or, without a closing |, is followed by one of
+// added.endings; a match wholly inside a whitelisted term (the name lowercased, space runs cut to one)
+// doesn't count. Letters: ASCII letters and any other code point of Unicode category L or M.
+function nfRemap(pairs) {
+  const m = new Map();
+  for (const [to, from] of pairs) for (const c of from) m.set(c.codePointAt(0), to.codePointAt(0));
+  return m;
+}
+function nfThresholds(o) { const m = new Map(); for (const k in o) m.set(k.codePointAt(0), o[k]); return m; }
+const NF_CONFUSABLES = nfRemap(NAME_FILTER.confusables), NF_LEET = nfRemap(NAME_FILTER.leetSpeak);
+const NF_COLLAPSE = nfThresholds(NAME_FILTER.collapse.custom), NF_WL_COLLAPSE = nfThresholds(NAME_FILTER.whitelistCollapse.custom);
+const NF_REMOVED_WORDS = new Set(NAME_FILTER.removed.words), NF_REMOVED_TERMS = new Set(NAME_FILTER.removed.whitelist);
+const NF_PHRASES = NAME_FILTER.phrases.concat(NAME_FILTER.added.phrases).filter(p => !NF_REMOVED_WORDS.has(p.word));
+const NF_WHITELIST = NF_PHRASES.flatMap(p => p.whitelist).concat(NAME_FILTER.added.whitelist)
+  .filter(t => t && !NF_REMOVED_TERMS.has(t)).map(t => Array.from(t, c => c.codePointAt(0)));
+const NF_SKIP = NAME_FILTER.added.skipRanges;
+const NF_ENDINGS = new Set(NAME_FILTER.added.endings.filter(Boolean));
+function nfParse(pattern) {   // Obscenity's pattern syntax (the data uses no escapes)
+  const cps = Array.from(pattern, c => c.codePointAt(0)), nodes = []; let end = false, lit = null;
+  const flush = () => { if (lit) { nodes.push({ kind: "lit", cps: lit }); lit = null; } };
+  for (let i = 0; i < cps.length; i++) {
+    const c = cps[i];
+    if (c === 124) { flush(); if (i === cps.length - 1 && i > 0) end = true; else if (i !== 0) throw new Error(pattern); }
+    else if (c === 63) { flush(); nodes.push({ kind: "any" }); }
+    else if (c === 91) {
+      flush(); const close = cps.indexOf(93, i);
+      if (close < 0) throw new Error(pattern);
+      const inner = cps.slice(i + 1, close);
+      nodes.push(inner.length === 1 && inner[0] === 63 ? { kind: "optAny" } : { kind: "opt", cps: inner });
+      i = close;
+    } else (lit = lit || []).push(c);
+  }
+  flush();
+  return { nodes, end };
+}
+const NF_PATTERNS = NF_PHRASES.flatMap(p => p.patterns).map(nfParse);
+function nfSame(t, i, cps) { if (i + cps.length > t.length) return false; for (let k = 0; k < cps.length; k++) if (t[i + k] !== cps[k]) return false; return true; }
+function nfEnds(p, t, start) {   // every end (exclusive) of a match of p starting at start
+  const out = [];
+  const step = (k, i) => {
+    if (k === p.nodes.length) { out.push(i); return; }
+    const n = p.nodes[k];
+    if (n.kind === "lit") { if (nfSame(t, i, n.cps)) step(k + 1, i + n.cps.length); }
+    else if (n.kind === "any") { if (i < t.length) step(k + 1, i + 1); }
+    else if (n.kind === "opt") { if (nfSame(t, i, n.cps)) step(k + 1, i + n.cps.length); step(k + 1, i); }
+    else { if (i < t.length) step(k + 1, i + 1); step(k + 1, i); }
+  };
+  step(0, start);
+  return out;
+}
+function nfIsLetter(c) {
+  if (c < 0x80) return (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+  return c < 0xD800 || c > 0xDFFF ? /[\p{L}\p{M}]/u.test(String.fromCodePoint(c)) : false;
+}
+function nfTransform(points, blacklist) {
+  const out = [], origin = []; let last = -1, remaining = -1;
+  for (const pt of points) {
+    let c = pt.c;
+    if (blacklist) {
+      if (NF_SKIP.some(([a, b]) => c >= a && c <= b)) continue;
+      c = NF_CONFUSABLES.get(c) ?? c;
+      c = NF_LEET.get(c) ?? c;
+    }
+    if (c >= 65 && c <= 90) c ^= 0x20;
+    let keep;
+    if (c === last) keep = remaining-- > 0;
+    else {
+      const t = blacklist ? (NF_COLLAPSE.get(c) ?? NAME_FILTER.collapse.default) : (NF_WL_COLLAPSE.get(c) ?? Infinity);
+      remaining = t - 1; last = c; keep = t > 0;
+    }
+    if (keep) { out.push(c); origin.push(pt); }
+  }
+  return [out, origin];
+}
+function nameBlocked(text) {
+  const points = []; let at = 0;
+  for (const ch of text) { const c = ch.codePointAt(0); points.push({ c, at, w: ch.length }); at += ch.length; }
+  const [wl, wlOrigin] = nfTransform(points, false), spans = [];
+  for (const term of NF_WHITELIST) {
+    for (let from = 0; from + term.length <= wl.length;) {
+      let i = from; while (i + term.length <= wl.length && !nfSame(wl, i, term)) i++;
+      if (i + term.length > wl.length) break;
+      const last = wlOrigin[i + term.length - 1];
+      spans.push([wlOrigin[i].at, last.at + last.w - 1]);
+      from = i + term.length;
+    }
+  }
+  const [t, origin] = nfTransform(points, true), letter = t.map(nfIsLetter);
+  for (let start = 0; start < t.length; start++) {
+    if (start > 0 && letter[start - 1]) continue;
+    for (const p of NF_PATTERNS) for (const end of nfEnds(p, t, start)) {
+      if (end <= start) continue;
+      let whole = end === t.length || !letter[end];
+      if (!whole && !p.end && NF_ENDINGS.size) {
+        let stop = end; while (stop < t.length && letter[stop]) stop++;
+        whole = NF_ENDINGS.has(String.fromCodePoint(...t.slice(end, stop)));
+      }
+      if (!whole) continue;
+      const lo = origin[start].at, hi = origin[end - 1].at + origin[end - 1].w - 1;
+      if (!spans.some(([a, b]) => a <= lo && hi <= b)) return true;
+    }
+  }
+  return false;
+}
+function nameProblem(text) {
+  for (const s of [text, cleanName(text) || ""]) {
+    if (WEB_DOT.test(s) || WWW.test(s)) return "webAddress";
+    if (LONG_NUMBER.test(s)) return "longNumber";
+    if (nameBlocked(s)) return "word";
+  }
+  return null;
+}
+function acceptedName(text) {
+  if (typeof text !== "string") return null;
+  return cleanName(text) === text && !nameProblem(text) ? text : null;
+}
+
+// Copies of SongLinkVocabulary (Core/Links/SongLinkVocabulary.swift), append-only; a test checks they match.
+const REALMS = ["crypt", "tavern", "tundra", "sands", "glade", "manor", "palace", "spire", "chasm"];
+const REALM_NAMES = { crypt: "The Crypt", tavern: "The Tavern", tundra: "The Tundra", sands: "The Sands", glade: "The Glade",
+                      manor: "The Manor", palace: "The Palace", spire: "The Spire", chasm: "The Rift" };
+const WORDS = ["The", "of", "the", "Candle", "Bone", "Crypt", "Vault", "Hearth", "Hearth", "Tavern", "Frost", "Snow", "Wyrm", "Dune", "Sun", "Tomb", "Moss", "Willow", "Glade", "Velvet", "Blood", "Moon", "Manor", "Gilded", "Throne", "Palace", "Star", "Tower", "Spire", "Ember", "Rift", "Abyss", "Tundra", "Sands", "Sword", "Maul", "Horn", "Cleaver", "Oak", "Censer", "Harp", "Bell", "Scepter", "Siren", "Lute", "Dulcimer", "Scythe", "Cello", "Bright", "Restless", "Wild", "Slow", "Hollow", "Deep", "Frozen", "Hasted", "Drained", "Cursed", "Reel", "Jig", "March", "Round", "Lament", "Dirge", "Nocturne", "Hymn", "Air", "Song", "Ballad", "Chant", "Waltz"];
+const ADJECTIVES = ["Amber", "Quiet", "Ninth", "Silver", "Golden", "Hidden", "Wandering", "Crimson", "Velvet", "Hollow", "Merry", "Lonely", "Swift", "Gentle", "Ashen", "Bright", "Midnight", "Copper", "Mossy", "Frosted", "Laughing", "Dusky", "Brave", "Little", "Old", "Wild", "Misty", "Stormy", "Sleepy", "Rusty", "Lucky", "Starlit"];
+const NOUNS = ["Lute", "Owl", "Candle", "Drum", "Harp", "Fiddle", "Flute", "Horn", "Bell", "Lantern", "Raven", "Fox", "Moth", "Wren", "Bard", "Piper", "Minstrel", "Tune", "Chord", "Echo", "Rune", "Quill", "Crown", "Stone", "Willow", "Ember", "Comet", "Toad", "Badger", "Kettle", "Cello", "Song"];
+const CHANGE_TAGS = ["re-cast", "new realm", "new part"];
+
+function b64url(text) {
+  const a = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  if (text.length > 4096 || text.length % 4 === 1) return null;
+  const out = []; let buf = 0, bits = 0;
+  for (const c of text) {
+    const v = a.indexOf(c); if (v < 0) return null;
+    buf = (buf << 6) | v; bits += 6;
+    if (bits >= 8) { bits -= 8; out.push((buf >> bits) & 0xff); }
+  }
+  return out;
+}
+function crc16(bytes) {
+  let crc = 0xffff;
+  for (const b of bytes) { crc ^= b << 8; for (let i = 0; i < 8; i++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff; }
+  return crc;
+}
+function roman(n) {
+  const t = [[90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]; let s = "";
+  for (const [v, r] of t) while (n >= v) { s += r; n -= v; } return s;
+}
+// The plain head of a payload (SongScriptCodec, formats 1 and 2): version, engine, flags, realm, name,
+// credits; format 2 adds a Master Songbook owner's cover style (flag 8) and own name (flag 4, UTF-8), and
+// B-183's extension records (flag 16): a song with a drummer or another backing-drums mode (the voices
+// record, 0x81), or a critical record (type bit 7) this page doesn't know, was made with a newer version.
+const FORMAT = 2;
+const KNOWN_FLAGS = 31;
+const VOICES_RECORD = 0x81;
+// B-183: the same words as the app (SongFormatCopy.newerVersion; SongFormatTests checks they match).
+const NEWER_VERSION = "Made with a newer version of Riftunia. Update to play this song.";
+function head(payload) {
+  const b = b64url(payload); if (!b || b.length < 8) return null;
+  const crc = (b[b.length - 2] << 8) | b[b.length - 1], d = b.slice(0, -2);
+  if (crc16(d) !== crc) return null;
+  if (d[0] < 1 || d[0] > FORMAT) return { newer: d[0] > FORMAT };
+  const flags = d[2];
+  if (d[0] >= 2 && (flags & ~KNOWN_FLAGS)) return { newer: true };
+  let i = 3;
+  function realmAt() {
+    if (d[i] === 0xff) { const n = d[i + 1], id = String.fromCharCode(...d.slice(i + 2, i + 2 + n)); i += 2 + n; return id; }
+    return REALMS[d[i++]];
+  }
+  const realm = realmAt();
+  const words = [], n = d[i++];
+  for (let k = 0; k < n; k++, i++) {
+    const t = d[i];
+    if (t === 0xfd) words.push(words.pop() + "'s");
+    else if (t === 0xfe) { words.push(roman(d[++i])); k++; }
+    else if (t < WORDS.length) words.push(WORDS[t]); else return null;
+  }
+  const credits = [], c = d[i++];
+  for (let k = 0; k < c && i + 2 < d.length; k++, i += 3) {
+    const index = (d[i] << 8) | d[i + 1], mask = d[i + 2];
+    const name = index === 0xffff ? "Anonymous" : (index < 1024 ? ADJECTIVES[index >> 5] + " " + NOUNS[index & 31] : "Anonymous");
+    credits.push({ name, tags: CHANGE_TAGS.filter((_, j) => mask & (1 << j)) });
+  }
+  let cover = null, ownName = null;
+  if (d[0] >= 2 && (flags & 8)) cover = realmAt();
+  if (d[0] >= 2 && (flags & 4)) {
+    const len = d[i++];
+    // O-14: a name the rules refuse (or that isn't text) never shows: the automatic name does.
+    try { ownName = acceptedName(new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(d.slice(i, i + len)))); } catch (e) { ownName = null; }
+    i += len;
+  }
+  let newerVoices = false;
+  if (d[0] >= 2 && (flags & 16)) {   // B-183: extension records
+    const count = d[i++];
+    for (let k = 0; k < count && i + 2 < d.length; k++) {
+      const type = d[i], len = (d[i + 1] << 8) | d[i + 2];
+      if (type === VOICES_RECORD) { if (d[i + 3] !== 0 || d[i + 4] !== 0) newerVoices = true; }   // backing drums not full, or extra voices
+      else if (type & 0x80) newerVoices = true;
+      i += 3 + len;
+    }
+  }
+  return { realm, name: ownName || words.join(" "), own: !!ownName, cover: cover && COVERS[cover] ? cover : realm, credits, newerVoices };
+}
+function creditLine(credits) {
+  if (!credits.length) return "";
+  const rest = credits.slice(1).map(c => c.tags.length ? `${c.name} (${c.tags.join(", ")})` : c.name);
+  if (!rest.length) return "by " + credits[0].name;
+  const joined = rest.length === 1 ? rest[0] : rest.slice(0, -1).join(", ") + " and " + rest[rest.length - 1];
+  return `by ${credits[0].name}, remixed by ${joined}`;
+}
+(function () {
+  const payload = location.hash.slice(1);
+  if (!payload) { document.getElementById("open").style.display = "none"; return; }
+  document.getElementById("open").href = "riftunia://s/#" + payload;
+  const h = head(payload);
+  if (!h) { document.getElementById("note").textContent = "This link looks damaged. Ask your friend to share it again."; return; }
+  if (h.newer) { document.getElementById("note").textContent = NEWER_VERSION; return; }
+  if (h.newerVoices) document.getElementById("note").textContent = NEWER_VERSION;   // B-183: shown with its name
+  if (h.name) { document.getElementById("name").textContent = h.name; document.title = h.name + " - Riftunia"; }
+  if (h.own) document.getElementById("chosen").hidden = false;   // O-14: marked as the player's own words
+  const cover = document.getElementById("cover");   // B-150: the maker's cover (a Master Songbook owner's style, else the realm's)
+  if (COVERS[h.cover]) { cover.src = COVERS[h.cover]; cover.hidden = false; }
+  document.getElementById("realm").textContent = REALM_NAMES[h.realm] || "A distant realm";
+  document.getElementById("credit").textContent = creditLine(h.credits);
+})();
+</script>
+</body>
+</html>
