@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Riftunia — Make real songs with a pixel band</title>
-<meta name="description" content="Make real songs with a pixel band. You don't need to play an instrument: whatever you tap sounds good. There's no way to lose, but gold medals take real rhythm.">
+<title>Riftunia — Make music with pixel heroes</title>
+<meta name="description" content="Tap a little tune on glowing pads, and your party plays it as their attack, in time with the boss's song. You can't play a wrong note and you can't lose, but gold medals take real rhythm.">
 <meta name="theme-color" content="#0d0b14">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Riftunia">
-<meta property="og:title" content="Riftunia — Make real songs with a pixel band">
-<meta property="og:description" content="Make real songs with a pixel band. You don't need to play an instrument: whatever you tap sounds good. There's no way to lose, but gold medals take real rhythm.">
+<meta property="og:title" content="Riftunia — Make music with pixel heroes">
+<meta property="og:description" content="Tap a little tune on glowing pads, and your party plays it as their attack, in time with the boss's song. You can't play a wrong note and you can't lose, but gold medals take real rhythm.">
 <meta property="og:url" content="https://riftunia.com/">
 <!-- Absolute URL: link previews need one; change it if the site is published elsewhere (web/README.md). -->
 <meta property="og:image" content="https://riftunia.com/assets/social/og-card.png">
@@ -45,8 +45,8 @@
   </div>
   <h1><img class="wordmark" src="assets/wordmark.png" width="360" height="120" alt="Riftunia"></h1>
   <div class="intro">
-    <p class="tagline">Make real songs with a pixel band.</p>
-    <p class="pitch">You don't need to play an instrument: whatever you tap sounds good. There's no way to lose, but gold medals take real rhythm.</p>
+    <p class="tagline">Make music with pixel heroes.</p>
+    <p class="pitch">Tap a little tune on glowing pads, and your party plays it as their attack, in time with the boss’s song. You can’t play a wrong note and you can’t lose, but gold medals take real rhythm.</p>
     <!-- Apple's badge, unmodified file (assets/badges/). At launch: wrap it in a link to the app,
          <a class="store" href="https://apps.apple.com/app/idAPP_STORE_ID">, and drop .soon and the
          "Coming soon" line, here and in the footer (web/README.md). -->
@@ -56,44 +56,78 @@
 
 <main>
   <section class="story" aria-label="Story">
-    <p>In Riftunia, music is magic. The Rift has opened and corrupted the guardians of the realm.</p>
+    <p>In Riftunia, music is magic. The Rift has opened, and the realm’s guardians have turned against it.</p>
     <p>Gather your party and play.</p>
-    <p class="trust">Play 3 realms, Jam and the Daily Song free, with no ads. All ages &middot; Family Sharing included. One purchase unlocks the rest.</p>
+    <p class="trust">Four realms, Jam and the Daily Song are free, with no ads. All ages &middot; Family Sharing included.</p>
   </section>
 
-  <section class="section alt" aria-label="Gameplay">
-    <!-- Four phone frames from install 33 (2026-11-26): the battle and the Jam are clips with sound
-         (scripts/capture_web_clips.sh), the curse and the party stills (docs/release/screenshots/6.9).
-         A still becomes a clip as
-         <video src="assets/clips/<scene>.mp4" poster="assets/clips/<scene>-poster.jpg" width="402"
-         height="874" data-autoplay data-sound autoplay muted loop playsinline preload="metadata">
-         (site.js gives each data-sound clip a sound button; web/README.md "Gameplay clips"). -->
-    <ul class="shots">
+  <section class="section alt" aria-labelledby="play-h">
+    <h2 id="play-h" class="center">How it plays</h2>
+    <!-- Screenshots from build 0.0.76 on an iPhone 17 simulator (DEBUG launch arguments), halved to 603 x 1311. -->
+    <ul class="shots steps">
       <li>
-        <div class="phone"><video src="assets/clips/battle.mp4" poster="assets/clips/battle-poster.jpg" width="402" height="874"
-          data-autoplay data-sound autoplay muted loop playsinline preload="metadata" aria-label="A battle in the Crypt: the Fighter, the Cleric and the Sorceress play against the Lich, their notes running across the Rune Scroll above the pads."></video></div>
-        <p class="cap">Play the pads</p>
+        <div class="phone"><img src="assets/shots/battle.jpg" width="603" height="1311" data-photo loading="lazy" alt="A battle in the Crypt: the party faces the Lich while their notes run across the Rune Scroll above the glowing pads."></div>
+        <p class="cap">Tap a tune</p>
+        <p class="sub">Any pads, any order. Every note fits the song.</p>
       </li>
       <li>
-        <div class="phone"><video src="assets/clips/curse.mp4" poster="assets/clips/curse-poster.jpg" width="402" height="874"
-          data-autoplay data-sound autoplay muted loop playsinline preload="metadata" aria-label="A battle in the Glade: the antlered Treant casts Root Snare, cursing and stuttering the band's music."></video></div>
-        <p class="cap">Bosses curse the music</p>
+        <div class="phone"><img src="assets/shots/strike.jpg" width="603" height="1311" data-photo loading="lazy" alt="The boss strikes: its curse twists the party’s music."></div>
+        <p class="cap">BLOCK the boss</p>
+        <p class="sub">Bosses strike back and twist the music. BLOCK on the beat.</p>
       </li>
       <li>
-        <div class="phone"><video src="assets/clips/party.mp4" poster="assets/clips/party-poster.jpg" width="402" height="874"
-          data-autoplay data-sound autoplay muted loop playsinline preload="metadata" aria-label="The Party screen: the Sorceress plays the same riff on three different weapons—Rosewood Staff (clarinet), Starlight Rod (crystal synth), and Siren's Grimoire (choir)."></video></div>
-        <p class="cap">Gear changes your sound</p>
+        <div class="phone"><img src="assets/shots/special.jpg" width="603" height="1311" data-photo loading="lazy" alt="A hero casts Meteor: the special’s name flashes over the arena."></div>
+        <p class="cap">Cast a special</p>
+        <p class="sub">Charge a hero up and let it rip. You’ll hear it.</p>
       </li>
       <li>
-        <div class="phone"><video src="assets/clips/jam.mp4" poster="assets/clips/jam-poster.jpg" width="402" height="874"
-          data-autoplay data-sound autoplay muted loop playsinline preload="metadata" aria-label="Jam mode in the Tavern: the band plays along with the barrel Mimic, no turns and no fight."></video></div>
-        <p class="cap">Or just jam</p>
+        <div class="phone"><img src="assets/shots/victory.jpg" width="603" height="1311" data-photo loading="lazy" alt="Victory: a gold medal, the show score and the song, ready to keep."></div>
+        <p class="cap">Keep the song</p>
+        <p class="sub">Every battle becomes a song you can keep and share.</p>
       </li>
     </ul>
   </section>
 
+  <section class="section" aria-labelledby="watch-h">
+    <h2 id="watch-h" class="center">Watch a battle</h2>
+    <!-- Clips: the game's own share export (SHARE > Video, the ~20 s highlight with the boss on the title
+         card and riftunia.com on the end card), 1080 x 1920 scaled to 540 x 960. -->
+    <ul class="shots clips">
+      <li>
+        <div class="phone"><video class="export" src="assets/clips/crypt.mp4" poster="assets/clips/crypt-poster.jpg" width="540" height="960"
+          data-autoplay data-sound autoplay muted loop playsinline preload="metadata" aria-label="A battle in The Crypt against the Lich, as the game's SHARE exports it: the title card, the fight, the end card."></video></div>
+        <p class="cap">The Crypt</p>
+      </li>
+      <li>
+        <div class="phone"><video class="export" src="assets/clips/sands.mp4" poster="assets/clips/sands-poster.jpg" width="540" height="960"
+          data-autoplay data-sound autoplay muted loop playsinline preload="metadata" aria-label="A battle in The Sands against Anubis, as the game's SHARE exports it: the title card, the fight, the end card."></video></div>
+        <p class="cap">The Sands</p>
+      </li>
+      <li>
+        <div class="phone"><video class="export" src="assets/clips/rift.mp4" poster="assets/clips/rift-poster.jpg" width="540" height="960"
+          data-autoplay data-sound autoplay muted loop playsinline preload="metadata" aria-label="A battle in The Rift against the Demon, as the game's SHARE exports it: the title card, the fight, the end card."></video></div>
+        <p class="cap">The Rift</p>
+      </li>
+    </ul>
+    <p class="note center">This is what SHARE makes in the game: a short video of your own song, ready to post.</p>
+  </section>
+
+  <section class="section alt" aria-labelledby="listen-h">
+    <h2 id="listen-h" class="center">Every realm has its sound</h2>
+    <!-- Songs: the game's SHARE > Audio export of a battle in each realm (offline render of the real
+         instruments), the first minute with a fade. -->
+    <ul class="tracks">
+      <li><div class="boss"><img src="assets/realms/bosses-idle/lich.png" width="128" height="128" alt=""></div><h3>The Crypt <span>&middot; the Lich</span></h3><audio controls preload="none" src="assets/music/crypt.m4a" aria-label="A battle song from The Crypt"></audio></li>
+      <li><div class="boss"><img src="assets/realms/bosses-idle/mimic.png" width="128" height="128" alt=""></div><h3>The Tavern <span>&middot; the Mimic</span></h3><audio controls preload="none" src="assets/music/tavern.m4a" aria-label="A battle song from The Tavern"></audio></li>
+      <li><div class="boss"><img src="assets/realms/bosses-idle/anubis.png" width="128" height="128" alt=""></div><h3>The Sands <span>&middot; Anubis</span></h3><audio controls preload="none" src="assets/music/sands.m4a" aria-label="A battle song from The Sands"></audio></li>
+      <li><div class="boss"><img src="assets/realms/bosses-idle/vampire.png" width="128" height="128" alt=""></div><h3>The Manor <span>&middot; the Vampire</span></h3><audio controls preload="none" src="assets/music/manor.m4a" aria-label="A battle song from The Manor"></audio></li>
+      <li><div class="boss"><img src="assets/realms/bosses-idle/gazer.png" width="128" height="128" alt=""></div><h3>The Spire <span>&middot; the Eternal</span></h3><audio controls preload="none" src="assets/music/spire.m4a" aria-label="A battle song from The Spire"></audio></li>
+      <li><div class="boss"><img src="assets/realms/bosses-idle/demon.png" width="128" height="128" alt=""></div><h3>The Rift <span>&middot; the Demon</span></h3><audio controls preload="none" src="assets/music/rift.m4a" aria-label="A battle song from The Rift"></audio></li>
+    </ul>
+  </section>
+
   <section class="section" aria-labelledby="realms-h">
-    <h2 id="realms-h" class="center">Nine realms</h2>
+    <h2 id="realms-h" class="center">Nine realms. And one more.</h2>
     <ul class="realms">
       <li><img src="assets/realms/banner-crypt.png" data-art="2" data-hires data-fit="realm" alt="The Lich glows cyan in a torchlit crypt as five heroes face him."><h3>The Crypt</h3></li>
       <li><img src="assets/realms/banner-tavern.png" data-art="2" data-hires data-fit="realm" alt="The barrel Mimic bares its fangs in a firelit tavern as five heroes face it."><h3>The Tavern</h3></li>
@@ -102,18 +136,25 @@
     <!-- The other six realms in game order (realms.json "order"): each boss's idle_01 frame (trimmed)
          as a dark silhouette at 1x, rimmed in the realm's Rune Scroll stage tint (RuneScrollTheme). -->
     <ul class="more-realms">
-      <li style="--rim: rgba(88, 184, 216, 0.75)"><div class="sil"><img src="assets/realms/bosses/tundra-wyrm.png" width="101" height="102" alt="The Tundra's boss in silhouette"></div><h3>The Tundra</h3></li>
-      <li style="--rim: rgba(46, 138, 138, 0.8)"><div class="sil"><img src="assets/realms/bosses/sands-anubis.png" width="75" height="104" alt="The Sands's boss in silhouette"></div><h3>The Sands</h3></li>
-      <li style="--rim: rgba(154, 32, 48, 0.85)"><div class="sil"><img src="assets/realms/bosses/manor-vampire.png" width="93" height="116" alt="The Manor's boss in silhouette"></div><h3>The Manor</h3></li>
-      <li style="--rim: rgba(58, 90, 176, 0.85)"><div class="sil"><img src="assets/realms/bosses/palace-seraph.png" width="102" height="102" alt="The Palace's boss in silhouette"></div><h3>The Palace</h3></li>
-      <li style="--rim: rgba(122, 80, 200, 0.8)"><div class="sil"><img src="assets/realms/bosses/spire-gazer.png" width="123" height="118" alt="The Eternal, The Spire's boss in silhouette"></div><h3>The Spire</h3></li>
-      <li style="--rim: rgba(200, 64, 42, 0.8)"><div class="sil"><img src="assets/realms/bosses/rift-demon.png" width="116" height="114" alt="The Rift's boss in silhouette"></div><h3>The Rift</h3></li>
+      <li style="--rim: rgba(88, 184, 216, 0.75)"><div class="sil"><img src="assets/realms/bosses/tundra-wyrm.png" width="101" height="102" alt="The Tundra’s boss in silhouette"></div><h3>The Tundra</h3></li>
+      <li style="--rim: rgba(46, 138, 138, 0.8)"><div class="sil"><img src="assets/realms/bosses/sands-anubis.png" width="75" height="104" alt="The Sands’ boss in silhouette"></div><h3>The Sands</h3></li>
+      <li style="--rim: rgba(154, 32, 48, 0.85)"><div class="sil"><img src="assets/realms/bosses/manor-vampire.png" width="93" height="116" alt="The Manor’s boss in silhouette"></div><h3>The Manor</h3></li>
+      <li style="--rim: rgba(58, 90, 176, 0.85)"><div class="sil"><img src="assets/realms/bosses/palace-seraph.png" width="102" height="102" alt="The Palace’s boss in silhouette"></div><h3>The Palace</h3></li>
+      <li style="--rim: rgba(122, 80, 200, 0.8)"><div class="sil"><img src="assets/realms/bosses/spire-gazer.png" width="123" height="118" alt="The Eternal, the Spire’s boss, in silhouette"></div><h3>The Spire</h3></li>
+      <li style="--rim: rgba(200, 64, 42, 0.8)"><div class="sil"><img src="assets/realms/bosses/rift-demon.png" width="116" height="114" alt="The Rift’s boss in silhouette"></div><h3>The Rift</h3></li>
     </ul>
-    <p class="trust" style="text-align: center; margin-top: 2rem;">Beat all nine to unlock Encore Mode — longer songs, harder medals, and a hidden secret waiting at the end.</p>
+    <div class="split">
+      <div class="phone small"><img src="assets/shots/map.jpg" width="603" height="1311" data-photo loading="lazy" alt="The World Map: the realms along the road, each with its boss."></div>
+      <div class="words">
+        <p>Each realm has its own boss, scale, drums and sound. Beat a boss to open the next realm on the map.</p>
+        <p>Beat all nine and every realm returns in Encore, with tougher bosses, longer songs and more rewards. Finish that, and a tenth realm opens.</p>
+        <p>Not up for a fight? Pick JAM and play along with the boss, no turns and nothing to win.</p>
+      </div>
+    </div>
   </section>
 
-  <section class="section alt" aria-labelledby="band-h">
-    <h2 id="band-h" class="center">The band</h2>
+  <section class="section alt" aria-labelledby="party-h">
+    <h2 id="party-h" class="center">Your party</h2>
     <!-- Parts from Resources/Data/characters.json "slots"; idle frames hero_<id>_idle_01/02, one per beat at 84 BPM. -->
     <ul class="band">
       <li><div class="sprite"><img src="assets/heroes/fighter-idle-01.png" data-fit="contain" alt="The Fighter"><img src="assets/heroes/fighter-idle-02.png" data-fit="contain" alt=""></div><h3>Fighter</h3><p>Bass</p></li>
@@ -122,8 +163,35 @@
       <li><div class="sprite"><img src="assets/heroes/bard-idle-01.png" data-fit="contain" alt="The Bard"><img src="assets/heroes/bard-idle-02.png" data-fit="contain" alt=""></div><h3>Bard</h3><p>Harmony or lead</p></li>
       <li><div class="sprite"><img src="assets/heroes/necromancer-idle-01.png" data-fit="contain" alt="The Necromancer"><img src="assets/heroes/necromancer-idle-02.png" data-fit="contain" alt=""></div><h3>Necromancer</h3><p>Bass or lead</p></li>
     </ul>
+    <ul class="shots trio">
+      <li>
+        <div class="phone"><img src="assets/shots/specials.jpg" width="603" height="1311" data-photo loading="lazy" alt="The Party screen with a hero’s specials: each with a play button to hear it."></div>
+        <p class="cap">Level up, learn specials</p>
+        <p class="sub">Heroes learn new specials as they level. Tap ▶ to hear one.</p>
+      </li>
+      <li>
+        <div class="phone"><img src="assets/shots/shop.jpg" width="603" height="1311" data-photo loading="lazy" alt="The Shop’s gear: each item shown on the little heroes who can wear it."></div>
+        <p class="cap">Gear changes your sound</p>
+        <p class="sub">Earn Rift Coins as you play. Spend them on gear, outfits and new weapons.</p>
+      </li>
+      <li>
+        <div class="phone"><img src="assets/shots/songbook.jpg" width="603" height="1311" data-photo loading="lazy" alt="The Songbook: kept songs with their realms, medals and play buttons."></div>
+        <p class="cap">Your Songbook</p>
+        <p class="sub">Play your songs again, watch them back, or send one as a video or a link.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="free-h">
+    <h2 id="free-h" class="center">Free to start</h2>
+    <div class="panel offer">
+      <p><strong>Free:</strong> the Crypt, the Tavern, the Glade and the Tundra, with the Fighter, the Cleric and the Sorceress. Jam and a new Daily Song every day. No ads.</p>
+      <p><strong>Rift Key:</strong> one purchase opens the six realms past the Tundra as you reach them, the Bard, and three more weapons.</p>
+      <p class="meta">Also in the Shop: the Master Songbook and the Necromancer, for cash or for Rift Coins you earn by playing.</p>
+    </div>
   </section>
 </main>
+
 
 <footer>
   <div class="store soon"><img class="badge" src="assets/badges/download-on-the-app-store.svg" width="120" height="40" data-vector alt="Download on the App Store (coming soon)"><p>Coming soon</p></div>

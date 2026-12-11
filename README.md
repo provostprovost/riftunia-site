@@ -9,7 +9,7 @@ nowhere.
 
 | Page | File | What it is |
 | :-- | :-- | :-- |
-| Home | `index.html` | A short landing page whose one job is the App Store (B-287): parallax header, wordmark, "Make real songs with a pixel band." / "You don't need to play an instrument: whatever you tap sounds good. There's no way to lose, but gold medals take real rhythm.", the App Store badge (all on the first screen at 1440 x 900 and 1280 x 800); two story lines plus the free/paid & trust line ("Play 3 realms, Jam and the Daily Song free, with no ads. All ages · Family Sharing included. One purchase unlocks the rest."); four gameplay phone frames with short captions; Realms (three large banners plus six silhouettes, including The Eternal for The Spire); The band (five hero cards); footer with the badge again and small links. No prices on the home page |
+| Home | `index.html` | A short landing page whose one job is the App Store (B-287): parallax header, wordmark, "Make music with pixel heroes." and the pitch (draft 2026-12-10, see index.html), the App Store badge (all on the first screen at 1440 x 900 and 1280 x 800); two story lines plus the free/paid & trust line ("Play 3 realms, Jam and the Daily Song free, with no ads. All ages · Family Sharing included. One purchase unlocks the rest."); four gameplay phone frames with short captions; Realms (three large banners plus six silhouettes, including The Eternal for The Spire); The band (five hero cards); footer with the badge again and small links. No prices on the home page |
 | Press kit | `press/index.html` | Facts, and downloads: wordmark, app icon, key art (wide and portrait), realm banners, social card, the battle clip and screenshots; the font credit and copyright |
 | Privacy Policy | `privacy/index.html` | Same text as `docs/release/privacy-policy.md` on main; keep the two in step. Also carries Apple's trademark credit line (needed wherever the App Store badge is used) |
 | Support | `support/index.html` | support@riftunia.com and a short FAQ (restore, Family Sharing, saving songs, no sound, bug reports) |
@@ -53,37 +53,21 @@ the pre-order badge), drop the "Coming soon" line (`.store.soon` in both places)
 The credit line ("Apple, the Apple logo and App Store are trademarks of Apple Inc.") is on the
 Privacy page, where the site's legal notices are.
 
-## Gameplay clips and their sound (`assets/clips/`, `scripts/capture_web_clips.sh`)
+## Gameplay: screenshots, videos and songs (refresh, 2026-12-10)
 
-Four phone frames: "Play the pads" (battle), "Bosses curse the music" (curse), "Gear changes your
-sound" (Party screen), "Or just jam" (Jam). Clips autoplay muted (browsers block autoplay with
-sound). Each `<video data-sound>` gets a sound button from `site.js`: "Tap for sound", then a
-speaker to mute again (a real `<button>` with `aria-pressed` and a label naming the clip). One clip
-plays sound at a time; a clip goes quiet when less than a third of it is in view or the page is
-hidden. With reduced motion the clips stay still until someone asks for sound. Only clips that
-have an audio track get `data-sound`. Since 2026-11-26 (web/release-2, install 33) the battle (Crypt,
-2 bars at 84 BPM, 5.7 s) and the Jam (Tavern, 2 bars at 104 BPM, 4.6 s) are clips with sound, both
--16 LUFS, played by the DEBUG autoplay bot; the curse and the party are stills from
-`docs/release/screenshots/6.9` (the curse take had the pause menu at its end and the party screen
-has no musical loop). The phone frames take each file's own aspect (`aspect-ratio: auto`), so a
-1320 x 2868 still (Pro Max, 603 x 1310) and an iPhone 17 clip (402 x 874) both fit. The ringer
-switch can't be toggled in the simulator; `<video>` sound on iPhone follows the media volume, not
-the ringer, but check it on a phone.
-
-`scripts/capture_web_clips.sh` builds main, installs it on the simulator, and for each scene records
-the screen and the game's own audio (`tools/sim_capture.swift`: a Core Audio process tap on the app
-process, so nothing else on the Mac), then `tools/web_clip_transcode.swift` cuts a loop of whole
-bars at the realm's tempo (2 bars: Crypt 84, Glade 82, Tavern 104 BPM), starting where the loop's
-end best matches its start, crossfades the seam (no click), normalises to -16 LUFS (BS.1770) with a
--1 dBFS ceiling, and writes 402 x 874 H.264 + AAC with a poster. **It needs permission for the app it
-runs from to record system audio** (System Settings > Privacy & Security > Screen & System Audio
-Recording > System Audio Recording Only; already allowed on the owner's Mac as of 2026-11-26); without
-it macOS hands the tap silence and the script stops and says so. The battles come from main's autoplay
-bot (`-autoplay <seed>`), not `-demoPerformance` (never merged). `--app <path>` reuses a built Debug app
-instead of building `--ref`; `--sim` names your own simulator (shut it down afterwards). Look at every
-take (a special's banner, a WARD prompt or a pause can land in the loop) and re-run with `--only`. Then make each
-frame `<video src="assets/clips/<scene>.mp4" poster="assets/clips/<scene>-poster.jpg" width="402"
-height="874" data-autoplay data-sound autoplay muted loop playsinline preload="metadata">`.
+- **Screenshots** (`assets/shots/`, 603 x 1311 JPEG): build 0.0.76 (main `78938ba`) on an iPhone 17
+  simulator with DEBUG launch arguments (`-openGameBattle <realm> -autoplay <seed>`, `-qaScreen special:meteor`,
+  `-qaScreen strike:sour@18`, `-qaScreen victory:gold:release`, `-qaScreen realmSelect`, `-qaScreen party` and
+  `-qaScreen shop` with taps for the specials sheet and the GEAR tab; the Songbook holds three real autoplayed
+  battles), halved.
+- **Videos** (`assets/clips/<realm>.mp4`, 540 x 960 H.264 1.2 Mbit/s + AAC 128 kbit/s, about 20-25 s): the game's
+  own SHARE video (the highlight with the boss on the title card and riftunia.com on the end card), made by
+  `Tests/AppTests/Songbook/SiteMediaTests.swift` on cryptsynth-ios branch `site/refresh-2026-12`
+  (`TEST_RUNNER_SITE_MEDIA_DIR=<dir>`, optional `SITE_MEDIA_REALMS`, `SITE_MEDIA_SEEDS`), from 1080 x 1920. The
+  battles are the video bench's seeded bot (seed 11, starter party). Posters are the title card.
+- **Songs** (`assets/music/<realm>.m4a`): the same battles' SHARE > Audio files (whole song, about 80 s).
+- Clips autoplay muted; `site.js` gives each `data-sound` clip a sound button, and plays one sound at a time
+  across clips and songs.
 
 ## The header (`assets/header/`)
 

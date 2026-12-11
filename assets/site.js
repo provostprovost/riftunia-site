@@ -179,9 +179,18 @@
     b.classList.toggle("on", on);
     b.innerHTML = icon(on) + (on ? "" : '<span>Tap for sound</span>');
   }
+  // Songs (<audio>): one sound at a time, songs and clips together.
+  var songs = Array.prototype.slice.call(document.querySelectorAll("audio"));
+  songs.forEach(function (a) {
+    a.addEventListener("play", function () {
+      songs.forEach(function (o) { if (o !== a) o.pause(); });
+      clips.forEach(function (v) { if (!v.muted) setSound(v, false); });
+    });
+  });
   function setSound(v, on) {
     if (on) {
       clips.forEach(function (o) { if (o !== v && !o.muted) setSound(o, false); });
+      songs.forEach(function (a) { a.pause(); });
       v.muted = false; v.volume = 1;
       var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; paint(v); });
     } else {
