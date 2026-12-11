@@ -3,7 +3,7 @@
 A small static site: plain HTML and CSS, the game's palette, and its pixel font for headings
 (Press Start 2P, self-hosted under the SIL Open Font License, `assets/fonts/OFL.txt`, credited in
 the footer). One small first-party script (`assets/site.js`) sizes the pixel art and moves the
-header; no cookies, no analytics, nothing loaded from another site. Contact everywhere:
+header; no cookies, and cookie-free Cloudflare Web Analytics on the marketing pages (`s/` makes no external requests). Contact everywhere:
 support@riftunia.com (mailto). The all-realms unlock is the **Rift Key**; the old placeholder name appears
 nowhere.
 
@@ -109,7 +109,7 @@ frame so they stack at one size.
 - At launch: link the App Store badge (header and footer), drop its "Coming soon", replace
   `APPSTOREID` on `s/`, and add the `apple-itunes-app` meta tag noted in `index.html`.
 - "There's no sound": says audio plays with the Ring/Silent switch on (ADR 0012); confirm on a phone (O-03).
-- The app has Firebase Analytics since 2026-11-25 (B-91, owner); the site itself still has none.
+- The app has Firebase Analytics since 2026-11-25 (B-91, owner); the site uses cookie-free Cloudflare Web Analytics (since 2026-12-11).
   The Privacy page, `docs/release/privacy-policy.md`, the App Privacy answers and the privacy
   manifest change together.
 - **Keep in step:** the Privacy page carries `docs/release/privacy-policy.md` word for word (web/release-2).
