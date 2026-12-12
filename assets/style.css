@@ -86,7 +86,7 @@ html.js .top .wordmark { left: 0; right: 0; margin: 0 auto; transform: none; }
 }
 /* Apple's badge file, unmodified. Until launch it shows "Coming soon" under it, not linked
    (owner); Apple's guidelines ask for the badge unmodified and one per layout (web/README.md). */
-.store { display: inline-flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.store { display: inline-flex; flex-direction: column; align-items: center; gap: 0.5rem; text-decoration: none; }
 .store .badge { display: block; width: auto; height: 48px; image-rendering: auto; }
 /* Owner (2026-11-26): the greyed badge looked broken; Apple's badge is shown unmodified, full
    strength, with "Coming soon" under it until launch. */
